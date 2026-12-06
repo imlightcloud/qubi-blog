@@ -9,7 +9,7 @@ comments: false
 我的生日是2008年3月10日，目前就读于吉林大学，正在学习软件工程。
 我热爱艺术，喜欢唱歌，喜欢画画，也会弹一些钢琴。
 我喜欢看书，喜欢看心理和社科的有关书籍，也喜欢思考并写一些东西。
-当然，我也喜欢折腾计算机。
+当然，我也喜欢折腾计算机，是一个开源爱好者
 很高兴在这里认识你，祝你天天开心～
 
 ## 关于博客
@@ -17,6 +17,8 @@ comments: false
 
  - 主站（部署于OSS）：[https://www.qubi.blog](https://www.qubi.blog) （注：直接访问根会301到www）
  - 备份站（部署于CF Pages）：[https://backup.qubi.blog](https://backup.qubi.blog)
+
+你也可以在这里访问到博客源代码（包含博文源码）：[https://github.com/imlightcloud/qubi-blog](https://github.com/imlightcloud/qubi-blog)
 
 ## 关于授权
 除特别注明外，本文采用 CC BY-NC-ND 4.0 协议授权：允许非商业性原样转载，须署名作者并保留原文链接；禁止商业使用；禁止改编。
