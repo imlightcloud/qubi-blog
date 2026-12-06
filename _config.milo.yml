@@ -1,0 +1,89 @@
+# Milo 主题配置 · Qubi博客
+# 放在站点根目录（和 _config.yml 同级）。
+# 站点名、作者、语言、url 等仍在 _config.yml 里；这里只写要覆盖主题默认值的项。
+# 主题升级时继续用这份文件，不要复制 node_modules 里的新模板覆盖它。
+
+# 外观与作者简介
+uiux:
+  # 显示在作者卡片和关于页，可换成你自己的一句话
+  slogan: '早上/中午/晚上好！很高兴认识你～'
+  # 浅色模式的主按钮色 / 链接与强调色 / 页面背景色
+  # 深色模式沿用主题自带深色配色；换色后记得检查文字对比度
+  primary_color: '#315c46'
+  link_color: '#215c4a'
+  # 背景色保持 null，用主题默认的 #f8f8f8；想换底色时填 '#edf3ee' 这类值
+  bg_color: null
+
+# 头像、封面与正文图片
+img:
+  # 站内路径，文件在 source/images/ 下；替换时保持同名即可
+  avatar: /images/avatar.jpg
+  # 响应式 WebP 映射，暂时不用，保持空映射
+  responsive: {}
+
+# 网站图标
+head:
+  favicon:
+    ico: /images/favicon.svg
+
+# 顶部导航，按这里的顺序显示；标签文字可自由改
+menu:
+  首页: /
+  归档: /archives/
+  分类: /categories/
+  标签: /tags/
+  关于: /about/
+
+# 作者社交链接
+# 图标只有 5 种：github / email / rss / website，其余键名一律用通用链接图标。
+# 键名是显示用的无障碍名称，写什么都行；值必须是 http(s) 链接或站内路径。
+# 内置预设的键名：github、mastodon、bluesky、linkedin、x、youtube、
+# instagram、bilibili、weibo。注意：只写 QQ 号不会生效，得填成链接。
+social:
+  email: 822113579@qq.com
+  # 指向站点自带的 /atom.xml
+  rss: true
+  # 点开唤起 QQ 临时会话（把 10001 换成你的 QQ 号）
+  QQ: 'https://wpa.qq.com/msgrd?v=3&uin=822113579&site=qq&menu=yes'
+  # QQ空间: 'https://user.qzone.qq.com/10001'
+  github: https://github.com/imlightcloud
+  # bilibili: https://space.bilibili.com/你的UID
+  # weibo: https://weibo.com/你的主页
+
+# 站内搜索：生成 search.json 并显示导航搜索按钮
+search:
+  enable: true
+
+# 文章目录，单篇可用 toc: false 关掉
+toc:
+  enable: true
+
+# 阅读进度条 + 正文图片点击预览
+reading:
+  progress: true
+  lightbox: true
+
+# 双栏布局时吸附最近文章和分类
+sidebar:
+  sticky: true
+
+# Disqus 评论，留空即关闭；要用时填 Disqus 注册时拿到的 shortname
+comment:
+  disqus:
+    shortname: ''
+
+# 内置 Atom 订阅，输出 /atom.xml
+feed:
+  enable: true
+  limit: 20
+
+# 分享图，用站内路径；留空则回退到头像
+seo:
+  image: /images/share.png
+
+# 页脚
+footer:
+  # 自定义行，可填字符串或列表，null 表示不显示
+  custom_text: '让我们相信，希望明天会更好'
+  # 只显示当前年份；填开始写博客的年份会显示成 2026 – 2027 这种区间
+  copyright_since: 2026
