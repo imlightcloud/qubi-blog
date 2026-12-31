@@ -57,6 +57,7 @@
 
   if(article.dataset.lightbox!=='true' || typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal)return;
   const canNavigate=article.dataset.lightboxNav==='true';
+  const imageLabel=image=>image.alt || image.title || '';
   const skipImage=image=>image.closest('a,button,picture[data-no-lightbox]') || image.hasAttribute('data-no-lightbox');
   const lightboxImages=[...article.querySelectorAll('img')].filter(image=>!skipImage(image));
   function groupImages(image){
@@ -67,9 +68,10 @@
   let dialog,preview,caption,source,closeButton,previousButton,nextButton,navigableImages=[];
   function showImage(image){
     source=image;
+    const label=imageLabel(image);
     preview.src=image.parentElement?.matches('picture[data-milo-responsive]')?image.src:(image.currentSrc || image.src);
-    preview.alt=image.alt;
-    caption.textContent=image.alt;caption.hidden=!image.alt;
+    preview.alt=label;
+    caption.textContent=label;caption.hidden=!label;
     if(previousButton && nextButton){
       const position=navigableImages.indexOf(image);
       const multiple=navigableImages.length>1;
@@ -126,8 +128,9 @@
   }
   lightboxImages.forEach(image=>{
     // 已有图片链接保留原目标和键盘行为。
+    const label=imageLabel(image);
     image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-haspopup','dialog');
-    image.setAttribute('aria-label',messages.zoom+(image.alt?': '+image.alt:''));
+    image.setAttribute('aria-label',messages.zoom+(label?': '+label:''));
     image.classList.add('lightbox-image');
     image.addEventListener('click',()=>open(image));
     image.addEventListener('keydown',event=>{if(event.key==='Enter' || event.key===' '){event.preventDefault();open(image)}});
