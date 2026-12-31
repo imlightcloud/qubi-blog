@@ -1,0 +1,56 @@
+<%
+  function memoTime(value) {
+    if (!value) return 0;
+    if (value instanceof Date) return value.getTime();
+    var text = String(value).trim();
+    return new Date(text.indexOf('T') > -1 ? text : text.replace(' ', 'T')).getTime() || 0;
+  }
+  var memos = (site.data.memos || []).slice().sort(function (a, b) {
+    return memoTime(b.date) - memoTime(a.date);
+  });
+%>
+<div class="columns memo-page">
+  <main id="main">
+    <header class="page-heading">
+      <p>说说</p>
+      <h1><%= page.title || '说说' %></h1>
+      <% if (page.description) { %><p><%= page.description %></p><% } %>
+      <p><%= memos.length %> 条说说</p>
+    </header>
+    <% if (!memos.length) { %>
+      <p class="muted">还没有说说。</p>
+    <% } else { %>
+      <div id="post-content" data-lightbox="<%= theme.reading?.lightbox===true && page.lightbox!==false %>">
+        <ol class="memo-timeline">
+          <% memos.forEach(function (memo) { %>
+            <li class="memo">
+              <time class="memo-time" datetime="<%= date_xml(memo.date) %>"><%= date(memo.date, 'YYYY-MM-DD HH:mm') %></time>
+              <div class="memo-card">
+                <div class="memo-content prose"><%- markdown(memo.content || '') %></div>
+                <% if (Array.isArray(memo.images) && memo.images.length) { %>
+                  <div class="memo-images">
+                    <% memo.images.forEach(function (image, imageIndex) { %>
+                      <%
+                        var imageSrc = typeof image === 'string' ? image : (image && image.src);
+                        var imageAlt = '';
+                        if (typeof image === 'string') {
+                          imageAlt = '说说配图 ' + (imageIndex + 1);
+                        } else if (image) {
+                          imageAlt = image.alt !== undefined ? image.alt : (image.caption || '');
+                        }
+                      %>
+                      <% if (imageSrc) { %>
+                        <img src="<%= url_for(imageSrc) %>" alt="<%= imageAlt %>" loading="lazy" decoding="async">
+                      <% } %>
+                    <% }); %>
+                  </div>
+                <% } %>
+              </div>
+            </li>
+          <% }); %>
+        </ol>
+      </div>
+    <% } %>
+  </main>
+  <%- partial('_parts/sidebar') %>
+</div>

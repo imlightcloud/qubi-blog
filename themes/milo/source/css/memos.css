@@ -1,0 +1,15 @@
+/* 说说页：跟随 Milo 的变量和深浅色模式。 */
+.memo-timeline{list-style:none;position:relative;padding:0;margin:0;display:flex;flex-direction:column;gap:28px}
+.memo-timeline::before{content:"";position:absolute;top:10px;bottom:10px;left:9px;width:2px;border-radius:2px;background:var(--line)}
+.memo{position:relative;padding-left:38px}
+.memo::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;box-sizing:border-box;border:4px solid var(--accent);border-radius:50%;background:var(--bg)}
+.memo:first-child::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.memo-time{display:block;padding-top:1px;margin-bottom:7px;font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.memo-card{padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--panel);overflow-wrap:anywhere}
+.memo-content.prose{font-size:15.5px;line-height:1.9}
+.memo-content p{margin-bottom:.85em}
+.memo-content>:first-child{margin-top:0}
+.memo-content>:last-child{margin-bottom:0}
+.memo-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.memo-images img{display:block;width:100%;aspect-ratio:1/1;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--soft);object-fit:cover}
+@media(max-width:480px){.memo{padding-left:32px}.memo-timeline::before{left:7px}.memo::before{width:16px;height:16px;border-width:3px}.memo-card{padding:16px 18px;border-radius:14px}.memo-content.prose{font-size:15px}.memo-images{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}

@@ -1,0 +1,87 @@
+'use strict';
+(()=>{
+  const article=document.getElementById('post-content');
+  if(!article)return;
+  const messages=JSON.parse(document.body.dataset.miloMessages || '{}');
+  const mobileTOC=document.querySelector('.mobile-toc');
+  mobileTOC?.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link)return;
+    let heading;
+    try{heading=document.getElementById(decodeURIComponent(link.hash.slice(1)))}catch(e){}
+    if(!heading)return;
+    event.preventDefault();
+    mobileTOC.open=false;
+    heading.setAttribute('tabindex','-1');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+    // 保留正常锚点 URL 和浏览器返回行为。
+    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+  });
+
+  function codeText(block){
+    const code=block.querySelector('.code pre') || block.querySelector('pre') || block;
+    const lines=code.querySelectorAll('.line');
+    if(lines.length)return [...lines].map(line=>line.textContent).join('\n');
+    const clone=code.cloneNode(true);
+    clone.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+    return clone.textContent;
+  }
+  async function copy(text){
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return}catch(e){}}
+    const field=document.createElement('textarea'),focused=document.activeElement;
+    const selection=window.getSelection(),ranges=selection?[...Array(selection.rangeCount)].map((_,i)=>selection.getRangeAt(i).cloneRange()):[];
+    field.value=text;field.className='copy-field';field.readOnly=true;
+    document.body.append(field);field.select();field.setSelectionRange(0,text.length);
+    try{if(!document.execCommand?.('copy'))throw Error('Copy unavailable')}
+    finally{field.remove();focused?.focus({preventScroll:true});if(selection){selection.removeAllRanges();ranges.forEach(range=>selection.addRange(range))}}
+  }
+  article.querySelectorAll('figure.highlight,pre').forEach(block=>{
+    if(block.tagName==='PRE' && block.closest('figure.highlight'))return;
+    const wrapper=document.createElement('div'),toolbar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
+    wrapper.className='code-block';toolbar.className='code-toolbar';
+    button.type='button';button.className='copy-code';button.textContent=messages.copy;
+    status.className='copy-status';status.setAttribute('role','status');
+    block.before(wrapper);wrapper.append(toolbar,block);toolbar.append(status,button);
+    const scroll=block;
+    scroll.tabIndex=0;scroll.setAttribute('aria-label',messages.codeScroll);
+    let timer,copying=false;
+    button.addEventListener('click',async()=>{
+      if(copying)return;
+      copying=true;button.setAttribute('aria-busy','true');clearTimeout(timer);
+      try{await copy(codeText(block));status.textContent=messages.copied}
+      catch(e){status.textContent=messages.copyError}
+      finally{copying=false;button.removeAttribute('aria-busy');timer=setTimeout(()=>{status.textContent=''},2500)}
+    });
+  });
+
+  if(article.dataset.lightbox!=='true' || typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal)return;
+  let dialog,preview,caption,source;
+  function open(image){
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.className='image-lightbox';dialog.setAttribute('aria-label',messages.imagePreview);
+      const close=document.createElement('button');close.type='button';close.className='lightbox-close';close.textContent=messages.close;close.setAttribute('aria-label',messages.closeImage);
+      preview=document.createElement('img');caption=document.createElement('p');
+      dialog.append(close,preview,caption);document.body.append(dialog);
+      close.addEventListener('click',()=>dialog.close());
+      // 关闭按钮是此弹窗唯一可聚焦的控件。
+      dialog.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();close.focus()}});
+      dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+      dialog.addEventListener('close',()=>{document.documentElement.classList.remove('lightbox-open');source?.focus({preventScroll:true});preview.removeAttribute('src')});
+    }
+    source=image;
+    preview.src=image.parentElement?.matches('picture[data-milo-responsive]')?image.src:(image.currentSrc || image.src);
+    preview.alt=image.alt;
+    caption.textContent=image.alt;caption.hidden=!image.alt;
+    dialog.showModal();document.documentElement.classList.add('lightbox-open');
+  }
+  article.querySelectorAll('img').forEach(image=>{
+    // 已有图片链接保留原目标和键盘行为。
+    if(image.closest('a,button,picture[data-no-lightbox]') || image.hasAttribute('data-no-lightbox'))return;
+    image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-haspopup','dialog');
+    image.setAttribute('aria-label',messages.zoom+(image.alt?': '+image.alt:''));
+    image.classList.add('lightbox-image');
+    image.addEventListener('click',()=>open(image));
+    image.addEventListener('keydown',event=>{if(event.key==='Enter' || event.key===' '){event.preventDefault();open(image)}});
+  });
+})();
