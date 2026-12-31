@@ -1,6 +1,6 @@
 ---
 title: 说说
 layout: memos
-description: 一些不想写成整篇文章的短句、照片和随记。
+description: 我的生活小天地
 comments: false
 ---

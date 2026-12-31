@@ -96,6 +96,8 @@
     "imagePreview": "图片预览",
     "close": "关闭",
     "closeImage": "关闭图片预览",
-    "zoom": "放大图片"
+    "zoom": "放大图片",
+    "previousImage": "上一张",
+    "nextImage": "下一张"
   }
 }

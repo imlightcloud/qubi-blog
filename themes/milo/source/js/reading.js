@@ -56,28 +56,76 @@
   });
 
   if(article.dataset.lightbox!=='true' || typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal)return;
-  let dialog,preview,caption,source;
-  function open(image){
-    if(!dialog){
-      dialog=document.createElement('dialog');dialog.className='image-lightbox';dialog.setAttribute('aria-label',messages.imagePreview);
-      const close=document.createElement('button');close.type='button';close.className='lightbox-close';close.textContent=messages.close;close.setAttribute('aria-label',messages.closeImage);
-      preview=document.createElement('img');caption=document.createElement('p');
-      dialog.append(close,preview,caption);document.body.append(dialog);
-      close.addEventListener('click',()=>dialog.close());
-      // 关闭按钮是此弹窗唯一可聚焦的控件。
-      dialog.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();close.focus()}});
-      dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
-      dialog.addEventListener('close',()=>{document.documentElement.classList.remove('lightbox-open');source?.focus({preventScroll:true});preview.removeAttribute('src')});
-    }
+  const canNavigate=article.dataset.lightboxNav==='true';
+  const skipImage=image=>image.closest('a,button,picture[data-no-lightbox]') || image.hasAttribute('data-no-lightbox');
+  const lightboxImages=[...article.querySelectorAll('img')].filter(image=>!skipImage(image));
+  function groupImages(image){
+    if(!canNavigate)return lightboxImages;
+    const group=image.closest('[data-lightbox-group]');
+    return group?[...group.querySelectorAll('img')].filter(item=>!skipImage(item)):lightboxImages;
+  }
+  let dialog,preview,caption,source,closeButton,previousButton,nextButton,navigableImages=[];
+  function showImage(image){
     source=image;
     preview.src=image.parentElement?.matches('picture[data-milo-responsive]')?image.src:(image.currentSrc || image.src);
     preview.alt=image.alt;
     caption.textContent=image.alt;caption.hidden=!image.alt;
-    dialog.showModal();document.documentElement.classList.add('lightbox-open');
+    if(previousButton && nextButton){
+      const position=navigableImages.indexOf(image);
+      const multiple=navigableImages.length>1;
+      previousButton.hidden=!multiple;nextButton.hidden=!multiple;
+      previousButton.disabled=position<=0;
+      nextButton.disabled=position<0 || position>=navigableImages.length-1;
+    }
   }
-  article.querySelectorAll('img').forEach(image=>{
+  function step(offset){
+    if(!dialog?.open || navigableImages.length<2)return;
+    const position=navigableImages.indexOf(source);
+    const target=position<0?undefined:navigableImages[position+offset];
+    if(!target)return;
+    showImage(target);
+    if(closeButton && (document.activeElement===previousButton || document.activeElement===nextButton) && document.activeElement.disabled)closeButton.focus({preventScroll:true});
+  }
+  function open(image){
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.className='image-lightbox';dialog.setAttribute('aria-label',messages.imagePreview);
+      closeButton=document.createElement('button');closeButton.type='button';closeButton.className='lightbox-close';closeButton.textContent=messages.close;closeButton.setAttribute('aria-label',messages.closeImage);
+      preview=document.createElement('img');caption=document.createElement('p');
+      if(canNavigate){
+        previousButton=document.createElement('button');previousButton.type='button';previousButton.className='lightbox-nav lightbox-prev';previousButton.textContent='‹';previousButton.setAttribute('aria-label',messages.previousImage || '上一张');
+        nextButton=document.createElement('button');nextButton.type='button';nextButton.className='lightbox-nav lightbox-next';nextButton.textContent='›';nextButton.setAttribute('aria-label',messages.nextImage || '下一张');
+        previousButton.addEventListener('click',()=>step(-1));
+        nextButton.addEventListener('click',()=>step(1));
+        const stage=document.createElement('div');stage.className='lightbox-stage';
+        stage.append(previousButton,preview,nextButton);
+        dialog.append(closeButton,stage,caption);
+      }else{
+        dialog.append(closeButton,preview,caption);
+      }
+      document.body.append(dialog);
+      closeButton.addEventListener('click',()=>dialog.close());
+      dialog.addEventListener('keydown',event=>{
+        if(canNavigate && event.key==='ArrowLeft'){event.preventDefault();step(-1);return}
+        if(canNavigate && event.key==='ArrowRight'){event.preventDefault();step(1);return}
+        if(event.key==='Tab'){
+          const controls=[closeButton,previousButton,nextButton].filter(control=>control && !control.disabled && !control.hidden);
+          if(!controls.length)return;
+          event.preventDefault();
+          const current=controls.indexOf(document.activeElement);
+          const target=event.shiftKey?(current<=0?controls.length-1:current-1):(current<0 || current===controls.length-1?0:current+1);
+          controls[target].focus();
+        }
+      });
+      dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+      dialog.addEventListener('close',()=>{document.documentElement.classList.remove('lightbox-open');source?.focus({preventScroll:true});preview.removeAttribute('src')});
+    }
+    navigableImages=groupImages(image);
+    dialog.classList.toggle('image-lightbox--nav', canNavigate && navigableImages.length>1);
+    showImage(image);
+    if(!dialog.open){dialog.showModal();document.documentElement.classList.add('lightbox-open')}
+  }
+  lightboxImages.forEach(image=>{
     // 已有图片链接保留原目标和键盘行为。
-    if(image.closest('a,button,picture[data-no-lightbox]') || image.hasAttribute('data-no-lightbox'))return;
     image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-haspopup','dialog');
     image.setAttribute('aria-label',messages.zoom+(image.alt?': '+image.alt:''));
     image.classList.add('lightbox-image');

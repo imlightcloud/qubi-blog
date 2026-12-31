@@ -96,6 +96,8 @@
     "imagePreview": "Image preview",
     "close": "Close",
     "closeImage": "Close image preview",
-    "zoom": "Enlarge image"
+    "zoom": "Enlarge image",
+    "previousImage": "Previous image",
+    "nextImage": "Next image"
   }
 }

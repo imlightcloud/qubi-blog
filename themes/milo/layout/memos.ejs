@@ -20,10 +20,10 @@
     <% if (!memos.length) { %>
       <p class="muted">还没有说说。</p>
     <% } else { %>
-      <div id="post-content" data-lightbox="<%= theme.reading?.lightbox===true && page.lightbox!==false %>">
+      <div id="post-content" data-lightbox="<%= theme.reading?.lightbox===true && page.lightbox!==false %>" data-lightbox-nav="true">
         <ol class="memo-timeline">
           <% memos.forEach(function (memo) { %>
-            <li class="memo">
+            <li class="memo" data-lightbox-group>
               <time class="memo-time" datetime="<%= date_xml(memo.date) %>"><%= date(memo.date, 'YYYY-MM-DD HH:mm') %></time>
               <div class="memo-card">
                 <div class="memo-content prose"><%- markdown(memo.content || '') %></div>

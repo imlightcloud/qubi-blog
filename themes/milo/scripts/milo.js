@@ -5,7 +5,7 @@ const clientKeys={
   searchToggle:['searchOpen','searchClose'],
   search:['searchEmpty','searchLoading','searchCount','searchNone','searchError'],
   comments:['commentsLoading','commentsError'],
-  reading:['copy','codeScroll','copied','copyError','imagePreview','close','closeImage','zoom']
+  reading:['copy','codeScroll','copied','copyError','imagePreview','close','closeImage','zoom','previousImage','nextImage']
 };
 
 const defaultLanguage='zh-CN',fallbackLanguage='en';
